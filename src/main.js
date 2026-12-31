@@ -12,10 +12,7 @@ class TitleScene extends Phaser.Scene {
 
   create() {
     this.add.sky('dusk');
-    this.add.text(400, 100, 'Something Fishy', {
-      fontSize: '42px',
-      fontFamily: '"Geo", sans-serif'
-    }).setOrigin(0.5);
+    this.add.text(400, 100, 'Something Fishy', { fontSize: '42px', fontFamily: '"Geo", sans-serif' }).setOrigin(0.5);
 
     const playButton = this.add.image(400, 300, 'play_button')
       .setOrigin(0.5)
@@ -53,17 +50,8 @@ class LoadingScene extends Phaser.Scene {
     this.tip = this.tips[Math.floor(Math.random() * this.tips.length)];
 
     this.add.sky('dusk');
-    this.add.text(400, 300, 'Loading...', {
-      fontSize: '32px',
-      fontFamily: '"Geo", sans-serif'
-    }).setOrigin(0.5);
-
-    this.add.text(400, 380, 'Tip: ' + this.tip, {
-      fontSize: '24px',
-      fontFamily: '"Geo", sans-serif',
-      align: 'center',
-      wordWrap: { width: 500 }
-    }).setOrigin(0.5);
+    this.add.text(400, 300, 'Loading...', { fontSize: '32px', fontFamily: '"Geo", sans-serif' }).setOrigin(0.5);
+    this.add.text(400, 380, 'Tip: ' + this.tip, { fontSize: '24px', fontFamily: '"Geo", sans-serif', align: 'center', wordWrap: { width: 500 } }).setOrigin(0.5);
 
     this.time.delayedCall(3000, () => {
       this.scene.start('GameScene');
@@ -82,16 +70,21 @@ class GameScene extends Phaser.Scene {
     this.load.image('trout', 'assets/trout.png');
     this.load.image('catfish', 'assets/catfish.png');
     this.load.audio('catch', 'assets/click.mp3');
+    this.load.audio('fishing_vibes', 'assets/fishing_vibes.mp3')
     this.load.image('bg', 'assets/bg.png');
+    this.load.image('ub', 'assets/ub.png');
   }
 
   create() {
+    const fm = this.sound.add('fishing_vibes', { loop: true });
+    fm.play();
+
     const sky = this.add.sky('night') // beautifal sky twin
     sky.addStars(10);
-    this.add.image(400, 490, 'bg').setScale(.8);
+    const bg = this.add.image(400, 400, 'bg').setScale(1);
+    bg.setAlpha(.6);
 
     this.registry.set('CaughtFish', []);
-
     this.fishGroup = this.physics.add.group();
 
     // two torial
@@ -133,13 +126,13 @@ class GameScene extends Phaser.Scene {
 
       this.input.on('pointerdown', advanceTutorial);
     }
-
     // aight so tutorial es fin de ici
+
     this.fishTimer = this.time.addEvent({
       delay: 2500,
       callback: () => {
         const fishTypes = ['salmon', 'tuna', 'trout', 'catfish'];
-        const fishAmount = Phaser.Math.Between(1, 3);
+        const fishAmount = Phaser.Math.Between(1, 2);
         const minSpacing = 90;
 
         for (let i = 0; i < fishAmount; i++) {
@@ -171,6 +164,7 @@ class GameScene extends Phaser.Scene {
       loop: true
     });
   }
+
   //swim with them fishys
   spawnFish(x, y, type, direction) {
     const randomVel = Phaser.Math.Between(50, 100);
@@ -181,6 +175,7 @@ class GameScene extends Phaser.Scene {
     if (direction < 0) fish.flipX = true;
 
     fish.setInteractive({ useHandCursor: true });
+
     fish.on('pointerdown', () => {
       if (!this.registry.get('DidTutorial')) return;
       const caughtFish = this.registry.get('CaughtFish');
@@ -188,11 +183,31 @@ class GameScene extends Phaser.Scene {
       this.registry.set('CaughtFish', caughtFish);
       console.log('Caught:', type, '| Total inventory:', caughtFish);
       this.sound.play('catch');
+      this.showUpdate(`Caught a ${type}!`);
       fish.destroy();
     });
 
     return fish;
   }
+
+showUpdate(message) {
+  const ub = this.add.sprite(160, 80, 'ub');
+  ub.setScale(0.4);
+
+  const text = this.add.text(ub.x, ub.y, message, {
+    fontSize: '30px',
+    fill: '#000000',
+    fontFamily: '"Geo", sans-serif',
+    align: 'center',
+    wordWrap: { width: ub.displayWidth - 20 }
+  }).setOrigin(0.5);
+
+  this.time.delayedCall(1100, () => {
+    ub.destroy();
+    text.destroy();
+  });
+}
+
 
   update() {
     this.fishGroup.getChildren().forEach(fish => {
@@ -212,9 +227,7 @@ const config = {
   scene: [GameScene, LoadingScene, TitleScene],
   physics: {
     default: 'arcade',
-    arcade: {
-      gravity: { y: 300 }
-    }
+    arcade: { gravity: { y: 300 } }
   }
 };
 
