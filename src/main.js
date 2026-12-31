@@ -82,10 +82,14 @@ class GameScene extends Phaser.Scene {
     this.load.image('trout', 'assets/trout.png');
     this.load.image('catfish', 'assets/catfish.png');
     this.load.audio('catch', 'assets/click.mp3');
+    this.load.image('bg', 'assets/bg.png');
   }
 
   create() {
-    this.add.sky('night'); // beautifal sky twin
+    const sky = this.add.sky('night') // beautifal sky twin
+    sky.addStars(10);
+    this.add.image(400, 490, 'bg').setScale(.8);
+
     this.registry.set('CaughtFish', []);
 
     this.fishGroup = this.physics.add.group();
@@ -204,8 +208,8 @@ const config = {
   width: 800,
   height: 800,
   backgroundColor: '#000',
-  scene: [TitleScene, LoadingScene, GameScene],
-  // scene: [GameScene, LoadingScene, TitleScene],
+  // scene: [TitleScene, LoadingScene, GameScene],
+  scene: [GameScene, LoadingScene, TitleScene],
   physics: {
     default: 'arcade',
     arcade: {
