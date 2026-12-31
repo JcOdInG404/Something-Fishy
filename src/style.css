@@ -5,7 +5,7 @@
 }
 
 body {
-    background-color: #1785c4;
+    background-color: #ffffff;
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -14,4 +14,10 @@ body {
 
 canvas {
     display: block;
+}
+
+.geo-regular {
+  font-family: "Geo", sans-serif;
+  font-weight: 400;
+  font-style: normal;
 }
